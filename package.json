@@ -1,0 +1,35 @@
+{
+  "name": "teste-minipay-gateway",
+  "version": "1.0.0",
+  "description": "Simulador de gateway de pagamentos",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "jest --runInBand"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MarianaRodriguesS3/teste-minipay-gateway.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/MarianaRodriguesS3/teste-minipay-gateway/issues"
+  },
+  "homepage": "https://github.com/MarianaRodriguesS3/teste-minipay-gateway#readme",
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "helmet": "^8.3.0",
+    "uuid": "^14.0.3"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "supertest": "^7.3.2"
+  }
+}

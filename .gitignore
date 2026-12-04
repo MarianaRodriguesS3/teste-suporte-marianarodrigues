@@ -1,0 +1,12 @@
+# Dependências
+node_modules/
+
+# Variáveis de ambiente
+.env
+
+#Logs
+*.log
+npm-debug.log*
+
+# Arquivos temporários
+.DS_Stote

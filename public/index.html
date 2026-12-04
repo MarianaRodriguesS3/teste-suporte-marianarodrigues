@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador Payment Gateway · AmploPay</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1>Simulador Payment Gateway (Fictício)</h1>
+      <button id="btn-refresh-all" class="secondary" type="button">Atualizar Dados</button>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="checkout" type="button">1. Checkout</button>
+      <button class="tab-btn" data-tab="produtor" type="button">2. Produtor</button>
+      <button class="tab-btn" data-tab="provedor" type="button">3. Provedor Falso + Webhook</button>
+      <button class="tab-btn" data-tab="suporte" type="button">4. Suporte</button>
+    </div>
+
+    <section id="tab-checkout" class="tab-panel active">
+      <div class="card">
+        <h2>Novo Pagamento Fictício</h2>
+        <p class="muted">Valores em reais convertidos para centavos. Sem integração real.</p>
+
+        <label for="chk-amount">Valor (R$)</label>
+        <input id="chk-amount" type="text" inputmode="decimal" value="100,00" />
+
+        <label for="chk-method">Método de pagamento</label>
+        <select id="chk-method">
+          <option value="pix">PIX (liberação imediata)</option>
+          <option value="card">Cartão (a liberar / pendente de liberação)</option>
+        </select>
+
+        <div id="card-sim-box" style="display:none;">
+          <label for="chk-card-sim">Simulação síncrona do cartão (opcional)</label>
+          <select id="chk-card-sim">
+            <option value="">Padrão (cria pendente)</option>
+            <option value="approve">Aprovar na hora</option>
+            <option value="decline">Recusar cartão</option>
+            <option value="delay">Atrasar e aprovar</option>
+            <option value="timeout">Timeout (desconhecido)</option>
+            <option value="error_500">Erro 500</option>
+          </select>
+        </div>
+
+        <label for="chk-name">Nome do comprador (fictício)</label>
+        <input id="chk-name" type="text" value="Mariana Teste" />
+
+        <label for="chk-email">E-mail do comprador (fictício)</label>
+        <input id="chk-email" type="email" value="mariana.teste@exemplo.com" />
+
+        <label for="chk-cpf">CPF (fictício)</label>
+        <input id="chk-cpf" type="text" value="123.456.789-00" />
+
+        <label for="chk-idem">Chave de Idempotência (opcional para teste duplicado)</label>
+        <input id="chk-idem" type="text" placeholder="ex: idem-teste-001" />
+
+        <div class="row-actions">
+          <button id="btn-create-charge" type="button">Gerar Cobrança</button>
+          <button id="btn-repeat-idem" class="secondary" type="button">Repetir mesma Idempotency-Key</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Resultado do Checkout</h3>
+        <div id="chk-status-badge"><span class="badge badge-warn">AGUARDANDO</span></div>
+        <pre id="chk-output">{}</pre>
+      </div>
+    </section>
+
+    <section id="tab-produtor" class="tab-panel">
+      <div class="card">
+        <h2>Painel do Produtor · Saldo e Vendas</h2>
+        <div class="kpis">
+          <div class="kpi">
+            <div class="label">Saldo Disponível</div>
+            <div class="val" id="bal-available">R$ 0,00</div>
+          </div>
+          <div class="kpi">
+            <div class="label">A Liberar</div>
+            <div class="val" id="bal-pending">R$ 0,00</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Saldo Total (Lançamentos)</div>
+            <div class="val" id="bal-total">R$ 0,00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Solicitar Saque</h3>
+          <label for="wdr-amount">Valor do saque (R$)</label>
+          <input id="wdr-amount" type="text" inputmode="decimal" value="50,00" />
+
+          <label for="wdr-outcome">Simulação do provedor no saque</label>
+          <select id="wdr-outcome">
+            <option value="ok">OK (concluído)</option>
+            <option value="decline">Recusa (estorna reserva)</option>
+            <option value="timeout">Timeout (desconhecido / mantém reserva)</option>
+          </select>
+
+          <label for="wdr-idem">Idempotency-Key do saque</label>
+          <input id="wdr-idem" type="text" placeholder="ex: wdr-idem-001" />
+
+          <div class="row-actions">
+            <button id="btn-request-withdrawal" type="button">Pedir Saque</button>
+          </div>
+          <pre id="wdr-output">{}</pre>
+        </div>
+
+        <div class="card">
+          <h3>Extrato de Lançamentos (Ledger)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tipo</th>
+                  <th>Valor</th>
+                  <th>Disp.</th>
+                  <th>Descrição</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Cobranças / Vendas</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Valor</th>
+                <th>Método</th>
+                <th>Status</th>
+                <th>Comprador</th>
+              </tr>
+            </thead>
+            <tbody id="charges-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-provedor" class="tab-panel">
+      <div class="grid">
+        <div class="card">
+          <h2>Provedor Falso</h2>
+          <label for="prov-charge-select">Selecionar Cobrança</label>
+          <select id="prov-charge-select"></select>
+
+          <div class="row-actions">
+            <button id="btn-pay-pix" class="success" type="button">Pagar Pix</button>
+            <button id="btn-sim-approve" class="success" type="button">Aprovar Cartão</button>
+            <button id="btn-sim-decline" class="danger" type="button">Recusar Cartão</button>
+          </div>
+
+          <div class="row-actions">
+            <button id="btn-sim-delay" class="secondary" type="button">Atrasar (900ms)</button>
+            <button id="btn-sim-timeout" class="secondary" type="button">Timeout (unknown)</button>
+            <button id="btn-sim-500" class="danger" type="button">Erro 500</button>
+          </div>
+
+          <label for="prov-div-status">Forçar divergência (provider_status)</label>
+          <select id="prov-div-status">
+            <option value="paid">paid</option>
+            <option value="pending">pending</option>
+            <option value="failed">failed</option>
+            <option value="error_500">error_500</option>
+          </select>
+
+          <div class="row-actions">
+            <button id="btn-prov-diverge" class="secondary" type="button">Aplicar Divergência</button>
+          </div>
+
+          <pre id="prov-output">{}</pre>
+        </div>
+
+        <div class="card">
+          <h2>Receptor Webhook Falso &amp; Reenvio</h2>
+          <label for="wh-online">Estado do receptor</label>
+          <select id="wh-online">
+            <option value="true">Online</option>
+            <option value="false">Offline (desligado)</option>
+          </select>
+
+          <label for="wh-mode">Comportamento do receptor</label>
+          <select id="wh-mode">
+            <option value="ok">Responder 200 OK</option>
+            <option value="301">Responder 301 (Redirect)</option>
+            <option value="500">Responder 500 (Erro)</option>
+            <option value="slow">Responder lento (2500ms &gt; timeout 1500ms)</option>
+          </select>
+
+          <div class="row-actions">
+            <button id="btn-save-wh-config" type="button">Salvar Config Receptor</button>
+            <button id="btn-reset-wh-seen" class="secondary" type="button">Limpar Dedup Receptor</button>
+            <button id="btn-resend-wh" class="secondary" type="button">Reenviar Webhook</button>
+          </div>
+
+          <pre id="wh-output">{}</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-suporte" class="tab-panel">
+      <div class="card">
+        <h2>Tela de Suporte · Linha do Tempo e Conciliação</h2>
+        <p class="muted">Busque por ID de cobrança (ex: chg_...) ou saque (ex: wdr_...).</p>
+
+        <label for="sup-entity-id">ID da Cobrança ou Saque</label>
+        <input id="sup-entity-id" type="text" placeholder="chg_... ou wdr_..." />
+
+        <div class="row-actions">
+          <button id="btn-sup-search" type="button">Buscar ID</button>
+          <button id="btn-sup-reconcile" class="secondary" type="button">Rodar Conciliação Cobranças</button>
+          <button id="btn-sup-reconcile-wdr" class="secondary" type="button">Reconciliar Saque Selecionado</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Divergências Gateway x Provedor</h3>
+        <pre id="sup-reconcile-output">{}</pre>
+      </div>
+
+      <div class="card">
+        <h3>Detalhes, Linha do Tempo e Webhooks</h3>
+        <pre id="sup-detail-output">{}</pre>
+      </div>
+    </section>
+  </div>
+
+  <script src="/script.js"></script>
+</body>
+</html>
