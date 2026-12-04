@@ -1,6 +1,5 @@
 Simulador Payment Gateway — AmploPay
 
-Sobre o projeto
 Este projeto consiste no desenvolvimento de um simulador local de um gateway de pagamentos, inspirado nos fluxos de processamento utilizados em plataformas financeiras.
 
 O objetivo é reproduzir, em ambiente local e utilizando dados fictícios, operações comuns de um gateway, como criação de cobranças, processamento de pagamentos, simulação de provedores, envio de webhooks, controle de saldo, saques e conciliação financeira.
