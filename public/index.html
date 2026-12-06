@@ -3,240 +3,240 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulador Payment Gateway · AmploPay</title>
-  <link rel="stylesheet" href="/styles.css" />
+  <title>Simulador de Gateway</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="container">
-    <div class="topbar">
-      <h1>Simulador Payment Gateway (Fictício)</h1>
-      <button id="btn-refresh-all" class="secondary" type="button">Atualizar Dados</button>
+  <header class="topo">
+    <div class="container barra-topo">
+      <h1>Gateway Simulador</h1>
+      <nav class="abas-lista">
+        <button class="aba-btn ativa" data-aba="checkout">Checkout</button>
+        <button class="aba-btn" data-aba="produtor">Painel do Produtor</button>
+        <button class="aba-btn" data-aba="provedor">Provedor Falso</button>
+        <button class="aba-btn" data-aba="suporte">Suporte</button>
+      </nav>
     </div>
+  </header>
 
-    <div class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="checkout" type="button">1. Checkout</button>
-      <button class="tab-btn" data-tab="produtor" type="button">2. Produtor</button>
-      <button class="tab-btn" data-tab="provedor" type="button">3. Provedor Falso + Webhook</button>
-      <button class="tab-btn" data-tab="suporte" type="button">4. Suporte</button>
-    </div>
+  <main class="container">
+    <div id="avisoGlobal" class="aviso oculto"></div>
 
-    <section id="tab-checkout" class="tab-panel active">
-      <div class="card">
-        <h2>Novo Pagamento Fictício</h2>
-        <p class="muted">Valores em reais convertidos para centavos. Sem integração real.</p>
+    <section id="aba-checkout" class="aba-conteudo ativa">
+      <div class="grid-2">
+        <form id="formCheckout" class="card">
+          <h2>Cobrança (Comprador)</h2>
+          <div class="linha-3">
+            <div class="campo">
+              <label for="chkValor">Valor (R$)</label>
+              <input type="number" id="chkValor" step="0.01" min="1" value="150.00" required />
+            </div>
+            <div class="campo">
+              <label for="chkMetodo">Método</label>
+              <select id="chkMetodo">
+                <option value="pix">Pix</option>
+                <option value="card">Cartão</option>
+              </select>
+            </div>
+            <div class="campo" id="grupoCenarioCartao" style="display: none;">
+              <label for="chkCenarioCartao">Provedor</label>
+              <select id="chkCenarioCartao">
+                <option value="approve">Aprovar</option>
+                <option value="decline">Recusar</option>
+                <option value="delay">Atrasar</option>
+                <option value="timeout">Timeout</option>
+                <option value="error_500">Erro 500</option>
+              </select>
+            </div>
+          </div>
 
-        <label for="chk-amount">Valor (R$)</label>
-        <input id="chk-amount" type="text" inputmode="decimal" value="100,00" />
+          <div class="linha-3">
+            <div class="campo">
+              <label for="chkNome">Nome</label>
+              <input type="text" id="chkNome" value="Ana Souza" required />
+            </div>
+            <div class="campo">
+              <label for="chkCpf">CPF</label>
+              <input type="text" id="chkCpf" value="12345678900" required />
+            </div>
+            <div class="campo">
+              <label for="chkEmail">E-mail</label>
+              <input type="email" id="chkEmail" value="ana@exemplo.com" required />
+            </div>
+          </div>
 
-        <label for="chk-method">Método de pagamento</label>
-        <select id="chk-method">
-          <option value="pix">PIX (liberação imediata)</option>
-          <option value="card">Cartão (a liberar / pendente de liberação)</option>
-        </select>
+          <div class="campo">
+            <label for="chkIdem">Idempotency-Key</label>
+            <div class="linha-input">
+              <input type="text" id="chkIdem" required />
+              <button type="button" class="btn-secundario" id="btnNovaIdemCheckout">Nova</button>
+              <button type="submit" class="btn-primario">Pagar</button>
+            </div>
+          </div>
+        </form>
 
-        <div id="card-sim-box" style="display:none;">
-          <label for="chk-card-sim">Simulação síncrona do cartão (opcional)</label>
-          <select id="chk-card-sim">
-            <option value="">Padrão (cria pendente)</option>
-            <option value="approve">Aprovar na hora</option>
-            <option value="decline">Recusar cartão</option>
-            <option value="delay">Atrasar e aprovar</option>
-            <option value="timeout">Timeout (desconhecido)</option>
-            <option value="error_500">Erro 500</option>
-          </select>
+        <div class="card">
+          <h2>Status da Cobrança</h2>
+          <div id="resultadoCheckout" class="caixa-resultado">Preencha os dados e clique em Pagar.</div>
         </div>
-
-        <label for="chk-name">Nome do comprador (fictício)</label>
-        <input id="chk-name" type="text" value="Mariana Teste" />
-
-        <label for="chk-email">E-mail do comprador (fictício)</label>
-        <input id="chk-email" type="email" value="mariana.teste@exemplo.com" />
-
-        <label for="chk-cpf">CPF (fictício)</label>
-        <input id="chk-cpf" type="text" value="123.456.789-00" />
-
-        <label for="chk-idem">Chave de Idempotência (opcional para teste duplicado)</label>
-        <input id="chk-idem" type="text" placeholder="ex: idem-teste-001" />
-
-        <div class="row-actions">
-          <button id="btn-create-charge" type="button">Gerar Cobrança</button>
-          <button id="btn-repeat-idem" class="secondary" type="button">Repetir mesma Idempotency-Key</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>Resultado do Checkout</h3>
-        <div id="chk-status-badge"><span class="badge badge-warn">AGUARDANDO</span></div>
-        <pre id="chk-output">{}</pre>
       </div>
     </section>
 
-    <section id="tab-produtor" class="tab-panel">
-      <div class="card">
-        <h2>Painel do Produtor · Saldo e Vendas</h2>
-        <div class="kpis">
-          <div class="kpi">
-            <div class="label">Saldo Disponível</div>
-            <div class="val" id="bal-available">R$ 0,00</div>
+    <section id="aba-produtor" class="aba-conteudo">
+      <div class="card barra-saldos">
+        <div class="saldos-grid">
+          <div class="saldo-box">
+            <span>Disponível</span>
+            <strong id="saldoDisponivel" class="valor-verde">R$ 0,00</strong>
           </div>
-          <div class="kpi">
-            <div class="label">A Liberar</div>
-            <div class="val" id="bal-pending">R$ 0,00</div>
+          <div class="saldo-box">
+            <span>A liberar</span>
+            <div class="saldo-box-linha">
+              <strong id="saldoPendente" class="valor-amarelo">R$ 0,00</strong>
+              <button type="button" class="btn-secundario btn-pequeno" id="btnLiberarPendentes">Liberar</button>
+            </div>
           </div>
-          <div class="kpi">
-            <div class="label">Saldo Total (Lançamentos)</div>
-            <div class="val" id="bal-total">R$ 0,00</div>
+          <div class="saldo-box">
+            <span>Total</span>
+            <strong id="saldoTotal">R$ 0,00</strong>
           </div>
+        </div>
+        <div class="webhook-barra">
+          <span>Webhook:</span>
+          <select id="whModo" class="select-inline">
+            <option value="ok">200 OK</option>
+            <option value="500">Erro 500</option>
+            <option value="301">301</option>
+            <option value="slow">Lento</option>
+            <option value="offline">Offline</option>
+          </select>
+          <button type="button" class="btn-primario btn-pequeno" id="btnSalvarWebhookCfg">Salvar</button>
+          <span id="statusWebhookCfg" class="tag">ok</span>
         </div>
       </div>
 
-      <div class="grid">
-        <div class="card">
-          <h3>Solicitar Saque</h3>
-          <label for="wdr-amount">Valor do saque (R$)</label>
-          <input id="wdr-amount" type="text" inputmode="decimal" value="50,00" />
-
-          <label for="wdr-outcome">Simulação do provedor no saque</label>
-          <select id="wdr-outcome">
-            <option value="ok">OK (concluído)</option>
-            <option value="decline">Recusa (estorna reserva)</option>
-            <option value="timeout">Timeout (desconhecido / mantém reserva)</option>
-          </select>
-
-          <label for="wdr-idem">Idempotency-Key do saque</label>
-          <input id="wdr-idem" type="text" placeholder="ex: wdr-idem-001" />
-
-          <div class="row-actions">
-            <button id="btn-request-withdrawal" type="button">Pedir Saque</button>
+      <div class="card">
+        <div class="linha-3">
+          <div class="campo">
+            <label for="saqValor">Saque (R$)</label>
+            <input type="number" id="saqValor" step="0.01" min="1" value="50.00" form="formSaque" required />
           </div>
-          <pre id="wdr-output">{}</pre>
+          <div class="campo">
+            <label for="saqCenario">Resposta do Banco</label>
+            <select id="saqCenario" form="formSaque">
+              <option value="ok">Aprovar</option>
+              <option value="decline">Recusar</option>
+              <option value="timeout">Timeout</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="saqIdem">Idempotency-Key</label>
+            <div class="linha-input">
+              <input type="text" id="saqIdem" form="formSaque" required />
+              <button type="button" class="btn-secundario btn-pequeno" id="btnNovaIdemSaque">Nova</button>
+              <button type="submit" class="btn-primario btn-pequeno" form="formSaque">Sacar</button>
+            </div>
+          </div>
+        </div>
+        <form id="formSaque"></form>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="cabecalho-card">
+            <h2>Vendas</h2>
+            <button type="button" class="btn-secundario btn-pequeno" onclick="carregarTudo()">Atualizar</button>
+          </div>
+          <div class="tabela-wrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Método</th><th>Valor</th><th>Status</th><th>Ações</th></tr>
+              </thead>
+              <tbody id="tabelaVendasProdutor"></tbody>
+            </table>
+          </div>
         </div>
 
         <div class="card">
-          <h3>Extrato de Lançamentos (Ledger)</h3>
-          <div class="table-wrap">
+          <h2>Saques</h2>
+          <div class="tabela-wrap">
             <table>
               <thead>
-                <tr>
-                  <th>Tipo</th>
-                  <th>Valor</th>
-                  <th>Disp.</th>
-                  <th>Descrição</th>
-                </tr>
+                <tr><th>ID</th><th>Valor</th><th>Status</th><th>Ações</th></tr>
               </thead>
-              <tbody id="ledger-tbody"></tbody>
+              <tbody id="tabelaSaquesProdutor"></tbody>
             </table>
           </div>
         </div>
       </div>
-
+    </section>
+    <section id="aba-provedor" class="aba-conteudo">
       <div class="card">
-        <h3>Cobranças / Vendas</h3>
-        <div class="table-wrap">
+        <div class="cabecalho-card">
+          <h2>Provedor Falso</h2>
+          <button type="button" class="btn-secundario btn-pequeno" onclick="carregarTudo()">Atualizar</button>
+        </div>
+        <div class="tabela-wrap">
           <table>
             <thead>
-              <tr>
-                <th>ID</th>
-                <th>Valor</th>
-                <th>Método</th>
-                <th>Status</th>
-                <th>Comprador</th>
-              </tr>
+              <tr><th>Cobrança</th><th>Valor</th><th>GW / PV</th><th>Ações do Provedor</th><th>Disputa</th></tr>
             </thead>
-            <tbody id="charges-tbody"></tbody>
+            <tbody id="tabelaProvedor"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <section id="tab-provedor" class="tab-panel">
-      <div class="grid">
-        <div class="card">
-          <h2>Provedor Falso</h2>
-          <label for="prov-charge-select">Selecionar Cobrança</label>
-          <select id="prov-charge-select"></select>
-
-          <div class="row-actions">
-            <button id="btn-pay-pix" class="success" type="button">Pagar Pix</button>
-            <button id="btn-sim-approve" class="success" type="button">Aprovar Cartão</button>
-            <button id="btn-sim-decline" class="danger" type="button">Recusar Cartão</button>
-          </div>
-
-          <div class="row-actions">
-            <button id="btn-sim-delay" class="secondary" type="button">Atrasar (900ms)</button>
-            <button id="btn-sim-timeout" class="secondary" type="button">Timeout (unknown)</button>
-            <button id="btn-sim-500" class="danger" type="button">Erro 500</button>
-          </div>
-
-          <label for="prov-div-status">Forçar divergência (provider_status)</label>
-          <select id="prov-div-status">
-            <option value="paid">paid</option>
-            <option value="pending">pending</option>
-            <option value="failed">failed</option>
-            <option value="error_500">error_500</option>
-          </select>
-
-          <div class="row-actions">
-            <button id="btn-prov-diverge" class="secondary" type="button">Aplicar Divergência</button>
-          </div>
-
-          <pre id="prov-output">{}</pre>
+    <section id="aba-suporte" class="aba-conteudo">
+      <div class="card">
+        <div class="linha-conciliacao">
+          <form id="formBuscaSuporte" class="linha-input flex-1">
+            <input type="text" id="supBuscaId" placeholder="Buscar ID (chg_... ou wdr_...)" required />
+            <button type="submit" class="btn-primario">Buscar</button>
+          </form>
+          <button type="button" class="btn-secundario" onclick="carregarConciliacao()">Conciliar</button>
+          <span id="boxConciliacao" class="conciliacao-inline"></span>
         </div>
+        <div id="atalhosSuporte" class="atalhos-ids"></div>
+      </div>
 
-        <div class="card">
-          <h2>Receptor Webhook Falso &amp; Reenvio</h2>
-          <label for="wh-online">Estado do receptor</label>
-          <select id="wh-online">
-            <option value="true">Online</option>
-            <option value="false">Offline (desligado)</option>
-          </select>
-
-          <label for="wh-mode">Comportamento do receptor</label>
-          <select id="wh-mode">
-            <option value="ok">Responder 200 OK</option>
-            <option value="301">Responder 301 (Redirect)</option>
-            <option value="500">Responder 500 (Erro)</option>
-            <option value="slow">Responder lento (2500ms &gt; timeout 1500ms)</option>
-          </select>
-
-          <div class="row-actions">
-            <button id="btn-save-wh-config" type="button">Salvar Config Receptor</button>
-            <button id="btn-reset-wh-seen" class="secondary" type="button">Limpar Dedup Receptor</button>
-            <button id="btn-resend-wh" class="secondary" type="button">Reenviar Webhook</button>
+      <div id="painelResultadoSuporte" class="oculto">
+        <div class="card" id="supResumoEntidade"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Eventos</h3>
+            <ul id="supTimeline" class="timeline-lista"></ul>
           </div>
-
-          <pre id="wh-output">{}</pre>
+          <div class="card">
+            <h3>Saldo (Ledger)</h3>
+            <div class="tabela-wrap">
+              <table>
+                <thead>
+                  <tr><th>Tipo</th><th>Valor</th><th>Disp.</th><th>Descrição</th></tr>
+                </thead>
+                <tbody id="supLedger"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="cardSupWebhooks">
+          <div class="cabecalho-card">
+            <h3>Webhooks</h3>
+            <button type="button" class="btn-secundario btn-pequeno" id="btnReenviarWebhook">Reenviar</button>
+          </div>
+          <div class="tabela-wrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>Evento</th><th>HTTP</th><th>Resultado</th><th>Assinatura</th></tr>
+              </thead>
+              <tbody id="supWebhooks"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
+  </main>
 
-    <section id="tab-suporte" class="tab-panel">
-      <div class="card">
-        <h2>Tela de Suporte · Linha do Tempo e Conciliação</h2>
-        <p class="muted">Busque por ID de cobrança (ex: chg_...) ou saque (ex: wdr_...).</p>
-
-        <label for="sup-entity-id">ID da Cobrança ou Saque</label>
-        <input id="sup-entity-id" type="text" placeholder="chg_... ou wdr_..." />
-
-        <div class="row-actions">
-          <button id="btn-sup-search" type="button">Buscar ID</button>
-          <button id="btn-sup-reconcile" class="secondary" type="button">Rodar Conciliação Cobranças</button>
-          <button id="btn-sup-reconcile-wdr" class="secondary" type="button">Reconciliar Saque Selecionado</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>Divergências Gateway x Provedor</h3>
-        <pre id="sup-reconcile-output">{}</pre>
-      </div>
-
-      <div class="card">
-        <h3>Detalhes, Linha do Tempo e Webhooks</h3>
-        <pre id="sup-detail-output">{}</pre>
-      </div>
-    </section>
-  </div>
-
-  <script src="/script.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
