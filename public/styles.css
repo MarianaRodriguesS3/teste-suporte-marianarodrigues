@@ -48,12 +48,17 @@ body {
 .linha-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
 .flex-1 { flex: 1; }
 
-.barra-saldos { display: flex; justify-content: space-between; align-items: center; gap: 0.85rem; flex-wrap: wrap; background: var(--surface-2); }
-.saldo-item { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
-.saldo-item span { color: var(--muted); font-size: 0.82rem; }
-.saldo-item strong { font-size: 1.05rem; }
+.barra-saldos { display: flex; flex-direction: column; gap: 0.65rem; background: var(--surface); }
+.saldos-grid { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 0.45rem !important; width: 100% !important; }
+.saldo-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.55rem !important; display: flex; flex-direction: column; gap: 0.2rem !important; min-width: 0; }
+.saldo-box span { color: var(--muted); font-size: 0.7rem !important; white-space: nowrap; }
+.saldo-box strong { font-size: 0.86rem !important; white-space: nowrap; }
+.saldo-box-linha { display: flex; flex-direction: column !important; align-items: flex-start !important; gap: 0.25rem !important; }
 .valor-verde { color: var(--green); }
 .valor-amarelo { color: var(--yellow); }
+
+.webhook-barra { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; font-size: 0.82rem; }
+.webhook-barra span:first-child { color: var(--muted); }
 
 .campo { margin-bottom: 0.55rem; }
 .campo label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 0.2rem; }
@@ -88,11 +93,24 @@ button { cursor: pointer; font-family: inherit; border-radius: 6px; font-weight:
 .badge-refunded, .badge-partially_refunded { background: var(--surface-2); color: var(--muted); }
 
 .caixa-resultado { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 0.65rem; font-size: 0.82rem; }
+.resultado-info { display: flex; flex-direction: column; gap: 12px; }
+.resultado-linha { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.resultado-codigo { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+.separador-resultado { color: var(--muted); margin: 0 3px; }
+.resultado-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
 .tabela-wrap { overflow-x: auto; max-height: 240px; overflow-y: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
 th, td { text-align: left; padding: 0.4rem 0.45rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
 th { background: var(--surface-2); color: var(--muted); font-size: 0.74rem; position: sticky; top: 0; }
 .acoes-celula { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+
+.tabela-vendas-igual { table-layout: fixed !important; width: 100% !important; }
+.tabela-vendas-igual th:nth-child(1), .tabela-vendas-igual td:nth-child(1) { width: 34% !important; white-space: nowrap !important; }
+.tabela-vendas-igual th:nth-child(2), .tabela-vendas-igual td:nth-child(2) { width: 13% !important; font-size: 0.74rem !important; }
+.tabela-vendas-igual th:nth-child(3), .tabela-vendas-igual td:nth-child(3) { width: 19% !important; font-size: 0.74rem !important; white-space: nowrap !important; }
+.tabela-vendas-igual th:nth-child(4), .tabela-vendas-igual td:nth-child(4) { width: 16% !important; }
+.tabela-vendas-igual th:nth-child(5), .tabela-vendas-igual td:nth-child(5) { width: 18% !important; white-space: normal; }
 
 .atalhos-ids { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.45rem; }
 .timeline-lista { list-style: none; border-left: 2px solid var(--primary); margin-left: 0.3rem; padding-left: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem; max-height: 220px; overflow-y: auto; }
@@ -104,387 +122,4 @@ code { background: var(--bg); border: 1px solid var(--border); padding: 0.06rem 
 
 @media (max-width: 900px) {
   .grid-2, .linha-3 { grid-template-columns: 1fr; }
-  .barra-saldos { flex-direction: column; align-items: flex-start; }
-}
-
-/* === Layout 4 abas largura total + Status da Cobranca espacado === */
-.abas,
-.tabs,
-.nav-abas,
-.navegacao-abas,
-header nav,
-main > nav,
-body > div > nav {
-  display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  box-sizing: border-box !important;
-}
-
-.abas > *,
-.tabs > *,
-.nav-abas > *,
-.navegacao-abas > *,
-header nav > *,
-main > nav > *,
-body > div > nav > * {
-  width: 100% !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  padding: 10px 6px !important;
-  font-size: 0.78rem !important;
-  font-weight: 600 !important;
-  text-align: center !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  border-radius: 8px !important;
-  box-sizing: border-box !important;
-}
-
-#statusCobranca,
-.status-cobranca,
-[id*="status"][id*="obranca"],
-[class*="status"][class*="obranca"] {
-  width: 100% !important;
-  max-width: 100% !important;
-  box-sizing: border-box !important;
-  padding: 18px !important;
-  border-radius: 12px !important;
-  background: rgba(15, 23, 42, 0.78) !important;
-  border: 1px solid rgba(148, 163, 184, 0.24) !important;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28) !important;
-}
-
-#statusCobranca > *,
-.status-cobranca > *,
-[id*="status"][id*="obranca"] > *,
-[class*="status"][class*="obranca"] > * {
-  width: 100% !important;
-  max-width: 100% !important;
-  box-sizing: border-box !important;
-  margin-top: 0 !important;
-  margin-bottom: 12px !important;
-  line-height: 1.6 !important;
-}
-
-#statusCobranca > *:last-child,
-.status-cobranca > *:last-child,
-[id*="status"][id*="obranca"] > *:last-child,
-[class*="status"][class*="obranca"] > *:last-child {
-  margin-bottom: 0 !important;
-}
-
-#statusCobranca code,
-.status-cobranca code,
-[id*="status"][id*="obranca"] code,
-[class*="status"][class*="obranca"] code {
-  display: block !important;
-  width: 100% !important;
-  box-sizing: border-box !important;
-  margin-top: 6px !important;
-  padding: 8px 10px !important;
-  border-radius: 8px !important;
-  background: rgba(30, 41, 59, 0.95) !important;
-  border: 1px solid rgba(148, 163, 184, 0.25) !important;
-  word-break: break-all !important;
-}
-
-#statusCobranca button,
-.status-cobranca button,
-[id*="status"][id*="obranca"] button,
-[class*="status"][class*="obranca"] button {
-  width: auto !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 10px 14px !important;
-  margin-right: 8px !important;
-  margin-top: 4px !important;
-  border-radius: 8px !important;
-  font-weight: 600 !important;
-}
-
-/* === Status da Cobranca: cada linha inline, blocos empilhados e botoes lado a lado no final === */
-.status-cobranca-bloco {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.status-linha-inline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 0 !important;
-  line-height: 1.45;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.status-linha-inline code {
-  display: inline-block !important;
-  width: auto !important;
-  margin: 0 !important;
-  padding: 2px 6px !important;
-  border-radius: 5px;
-  font-size: 0.85em;
-  word-break: break-all;
-}
-
-.status-cobranca-acoes-bloco {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 4px;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.status-cobranca-acoes-bloco button {
-  margin: 0 !important;
-  padding: 8px 12px !important;
-  font-size: 0.82rem !important;
-  line-height: 1.25 !important;
-  box-sizing: border-box !important;
-}
-
-/* Alinhamento inline em linhas de status e grupos de botões */
-.status-row,
-.inline-row,
-.action-buttons,
-.btn-group {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.status-row label,
-.inline-row label {
-  margin: 0;
-  white-space: nowrap;
-}
-
-.status-row input,
-.status-row code,
-.inline-row input,
-.inline-row code {
-  flex: 1 1 180px;
-  min-width: 0;
-  width: auto;
-}
-
-
-/* Resultado da cobrança - informações inline */
-.resultado-info {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.resultado-linha {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  min-width: 0;
-}
-
-.resultado-codigo {
-  display: inline-block;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-.separador-resultado {
-  color: var(--muted);
-  margin: 0 3px;
-}
-
-.resultado-acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-/* === 3 caixinhas de saldo lado a lado + tabela Vendas alinhada === */
-.barra-saldos {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  background: var(--surface);
-}
-
-.saldos-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.65rem;
-  width: 100%;
-}
-
-.saldo-box {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.65rem 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  min-width: 0;
-}
-
-.saldo-box span {
-  color: var(--muted);
-  font-size: 0.78rem;
-}
-
-.saldo-box strong {
-  font-size: 1.05rem;
-}
-
-.saldo-box-linha {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-}
-
-.webhook-barra {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  flex-wrap: wrap;
-  font-size: 0.82rem;
-}
-
-.webhook-barra span:first-child {
-  color: var(--muted);
-}
-
-#tabelaVendasProdutor {
-  table-layout: fixed;
-  width: 100%;
-}
-
-.tabela-vendas-igual {
-  table-layout: fixed !important;
-  width: 100% !important;
-}
-
-.tabela-vendas-igual th,
-.tabela-vendas-igual td {
-  width: 20% !important;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.tabela-vendas-igual td.acoes-celula {
-  white-space: normal;
-  overflow: visible;
-}
-
-@media (max-width: 700px) {
-  .saldos-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* === Ajuste 3 saldos lado a lado no mobile + coluna ID maior na tabela Vendas === */
-.saldos-grid {
-  display: grid !important;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: 0.45rem !important;
-  width: 100% !important;
-}
-
-.saldo-box {
-  padding: 0.5rem 0.55rem !important;
-  gap: 0.2rem !important;
-}
-
-.saldo-box span {
-  font-size: 0.7rem !important;
-  white-space: nowrap;
-}
-
-.saldo-box strong {
-  font-size: 0.86rem !important;
-  white-space: nowrap;
-}
-
-.saldo-box-linha {
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  gap: 0.25rem !important;
-}
-
-.tabela-vendas-igual {
-  table-layout: fixed !important;
-  width: 100% !important;
-}
-
-.tabela-vendas-igual th:nth-child(1),
-.tabela-vendas-igual td:nth-child(1) {
-  width: 34% !important;
-  overflow: visible !important;
-  text-overflow: clip !important;
-  white-space: nowrap !important;
-}
-
-.tabela-vendas-igual td:nth-child(1) code {
-  font-size: 0.68rem !important;
-  padding: 0.04rem 0.22rem !important;
-}
-
-.tabela-vendas-igual th:nth-child(2),
-.tabela-vendas-igual td:nth-child(2) {
-  width: 13% !important;
-  padding-left: 0.25rem !important;
-  padding-right: 0.25rem !important;
-  font-size: 0.74rem !important;
-}
-
-.tabela-vendas-igual th:nth-child(3),
-.tabela-vendas-igual td:nth-child(3) {
-  width: 19% !important;
-  padding-left: 0.25rem !important;
-  padding-right: 0.25rem !important;
-  font-size: 0.74rem !important;
-  white-space: nowrap !important;
-}
-
-.tabela-vendas-igual th:nth-child(4),
-.tabela-vendas-igual td:nth-child(4) {
-  width: 16% !important;
-  padding-left: 0.2rem !important;
-  padding-right: 0.2rem !important;
-}
-
-.tabela-vendas-igual th:nth-child(4) .badge,
-.tabela-vendas-igual td:nth-child(4) .badge {
-  font-size: 0.62rem !important;
-  padding: 0.06rem 0.26rem !important;
-}
-
-.tabela-vendas-igual th:nth-child(5),
-.tabela-vendas-igual td:nth-child(5) {
-  width: 18% !important;
-  padding-left: 0.2rem !important;
-  padding-right: 0.25rem !important;
-}
-
-.tabela-vendas-igual td:nth-child(5) .btn-pequeno {
-  padding: 0.2rem 0.35rem !important;
-  font-size: 0.68rem !important;
 }

@@ -35,9 +35,6 @@ db.exec(`
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   );
-`);
-
-db.exec(`
   CREATE TABLE IF NOT EXISTS withdrawals (
     id TEXT PRIMARY KEY,
     idem_key TEXT NOT NULL UNIQUE,

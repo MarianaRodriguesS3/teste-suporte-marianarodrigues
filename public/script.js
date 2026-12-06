@@ -1,5 +1,5 @@
 function converterReaisParaCentavos(valorBruto) {
-  const normalizado = String(valorBruto ?? "").trim().replace(",", ".");
+  const normalizado = String(valorBruto ?? '').trim().replace(',', '.');
   const numero = Number(normalizado);
   if (!Number.isFinite(numero) || numero <= 0) return NaN;
   return Math.round(numero * 100);
@@ -19,14 +19,14 @@ function gerarChaveIdem(prefixo) {
   return `${prefixo}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 }
 
-function mostrarAviso(mensagem, tipo = "info") {
-  const box = document.getElementById("avisoGlobal");
+function mostrarAviso(mensagem, tipo = 'info') {
+  const box = document.getElementById('avisoGlobal');
   if (!box) return;
-  const textoLimpo = String(mensagem ?? "").replace(/\bundefined\b/g, "").trim() || "Operação concluída.";
+  const textoLimpo = String(mensagem ?? '').replace(/\bundefined\b/g, '').trim() || 'Operação concluída.';
   box.textContent = textoLimpo;
-  box.className = "aviso " + tipo;
+  box.className = 'aviso ' + tipo;
   clearTimeout(box._timer);
-  box._timer = setTimeout(() => box.classList.add("oculto"), 6000);
+  box._timer = setTimeout(() => box.classList.add('oculto'), 6000);
 }
 
 function badgeStatus(status) {
@@ -34,11 +34,11 @@ function badgeStatus(status) {
 }
 
 async function api(url, opcoes = {}) {
-  const headers = Object.assign({ "Content-Type": "application/json" }, opcoes.headers || {});
+  const headers = Object.assign({ 'Content-Type': 'application/json' }, opcoes.headers || {});
   const resp = await fetch(url, Object.assign({}, opcoes, { headers }));
   const texto = await resp.text();
   let dados = {};
-  try { dados = texto ? JSON.parse(texto) : {}; } catch { dados = { error: texto || "Resposta inválida do servidor." }; }
+  try { dados = texto ? JSON.parse(texto) : {}; } catch { dados = { error: texto || 'Resposta inválida do servidor.' }; }
   return { ok: resp.ok, status: resp.status, dados };
 }
 
@@ -62,9 +62,9 @@ document.getElementById('btnNovaIdemCheckout').addEventListener('click', () => {
 
 document.getElementById('formCheckout').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const amount_cents = Math.round(Number(String(document.getElementById('chkValor').value || '0').replace(',', '.')) * 100);
+  const amount_cents = converterReaisParaCentavos(document.getElementById('chkValor').value);
   if (!Number.isInteger(amount_cents) || amount_cents <= 0) {
-    mostrarAviso("Informe um valor válido maior que R$ 0,00.", "alerta");
+    mostrarAviso('Informe um valor válido maior que R$ 0,00.', 'alerta');
     return;
   }
   const method = ['pix', 'card'].includes(selectMetodo.value) ? selectMetodo.value : 'pix';
@@ -75,7 +75,9 @@ document.getElementById('formCheckout').addEventListener('submit', async (e) => 
     method: 'POST',
     headers: { 'Idempotency-Key': idemKey },
     body: JSON.stringify({
-      amount_cents, method, provider_sim,
+      amount_cents,
+      method,
+      provider_sim,
       buyer: {
         name: document.getElementById('chkNome').value.trim(),
         cpf: document.getElementById('chkCpf').value.trim(),
@@ -127,7 +129,17 @@ document.getElementById('formCheckout').addEventListener('submit', async (e) => 
       <button type="button" class="btn-secundario btn-pequeno" onclick="abrirSuporte('${dados.id}')">Ver no Suporte</button>
     </div>
   `;
-  const mChk = { paid: `Cobrança ${dados.id} aprovada!`, pending: `Cobrança ${dados.id} criada. Aguardando pagamento.`, failed: `Cobrança ${dados.id} recusada pelo provedor.`, unknown: `Cobrança ${dados.id} em estado indefinido por timeout.` }; mostrarAviso(mChk[dados.status] || `Cobrança ${dados.id} registrada.`, dados.status === 'paid' ? 'sucesso' : (dados.status === 'failed' ? 'erro' : 'alerta'));
+
+  const mChk = {
+    paid: `Cobrança ${dados.id} aprovada!`,
+    pending: `Cobrança ${dados.id} criada. Aguardando pagamento.`,
+    failed: `Cobrança ${dados.id} recusada pelo provedor.`,
+    unknown: `Cobrança ${dados.id} em estado indefinido por timeout.`
+  };
+  mostrarAviso(
+    mChk[dados.status] || `Cobrança ${dados.id} registrada.`,
+    dados.status === 'paid' ? 'sucesso' : (dados.status === 'failed' ? 'erro' : 'alerta')
+  );
   await carregarTudo();
 });
 
@@ -140,43 +152,49 @@ document.getElementById('btnNovaIdemSaque').addEventListener('click', () => {
   document.getElementById('saqIdem').value = gerarChaveIdem('wdr');
 });
 
-document.getElementById("formSaque").addEventListener("submit", async (e) => {
+document.getElementById('formSaque').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const rawValor = String(document.getElementById("saqValor").value || "").trim().replace(",", ".");
-  const valorReais = Number(rawValor);
-  const amount_cents = Number.isFinite(valorReais) && valorReais > 0 ? Math.round(valorReais * 100) : NaN;
-  const provider_outcome = document.getElementById("saqCenario").value;
-  let idemKey = document.getElementById("saqIdem").value.trim();
+  const amount_cents = converterReaisParaCentavos(document.getElementById('saqValor').value);
+  const provider_outcome = document.getElementById('saqCenario').value;
+  let idemKey = document.getElementById('saqIdem').value.trim();
 
   if (!Number.isInteger(amount_cents) || amount_cents <= 0) {
-    mostrarAviso("Informe um valor de saque válido maior que R$ 0,00.", "alerta");
+    mostrarAviso('Informe um valor de saque válido maior que R$ 0,00.', 'alerta');
     return;
   }
 
   if (!idemKey) {
-    idemKey = gerarChaveIdem("wdr");
-    document.getElementById("saqIdem").value = idemKey;
+    idemKey = gerarChaveIdem('wdr');
+    document.getElementById('saqIdem').value = idemKey;
   }
 
-  const { ok, status, dados } = await api("/withdrawals", {
-    method: "POST",
-    headers: { "Idempotency-Key": idemKey },
+  const { ok, status, dados } = await api('/withdrawals', {
+    method: 'POST',
+    headers: { 'Idempotency-Key': idemKey },
     body: JSON.stringify({ amount_cents, provider_outcome })
   });
 
   if (!ok || !dados || !dados.id) {
-    const textoSaldo = document.getElementById("saldoDisponivel")?.textContent || "";
+    const textoSaldo = document.getElementById('saldoDisponivel')?.textContent || '';
     const semSaldo = status === 422 || /R\$\s*0,00/.test(textoSaldo);
-    const msgPadrao = semSaldo ? "Saldo insuficiente para saque." : "Não foi possível realizar o saque.";
-    const msgErro = (dados && typeof dados.error === "string" && dados.error.trim() && dados.error !== "undefined")
+    const msgPadrao = semSaldo ? 'Saldo insuficiente para saque.' : 'Não foi possível realizar o saque.';
+    const msgErro = (dados && typeof dados.error === 'string' && dados.error.trim() && dados.error !== 'undefined')
       ? dados.error.trim()
       : msgPadrao;
-    mostrarAviso(msgErro, status === 409 ? "alerta" : "erro");
+    mostrarAviso(msgErro, status === 409 ? 'alerta' : 'erro');
     return;
   }
 
-  const mSaq = { completed: `Saque ${dados.id} concluído com sucesso!`, failed: `Saque ${dados.id} falhou. O valor voltou ao saldo disponível.`, unknown: `Saque ${dados.id} sem resposta do banco (timeout). Resolva na tabela de saques.` }; mostrarAviso(mSaq[dados.status] || `Saque ${dados.id} registrado.`, dados.status === "completed" ? "sucesso" : (dados.status === "failed" ? "erro" : "alerta"));
-  document.getElementById("saqIdem").value = gerarChaveIdem("wdr");
+  const mSaq = {
+    completed: `Saque ${dados.id} concluído com sucesso!`,
+    failed: `Saque ${dados.id} falhou. O valor voltou ao saldo disponível.`,
+    unknown: `Saque ${dados.id} sem resposta do banco (timeout). Resolva na tabela de saques.`
+  };
+  mostrarAviso(
+    mSaq[dados.status] || `Saque ${dados.id} registrado.`,
+    dados.status === 'completed' ? 'sucesso' : (dados.status === 'failed' ? 'erro' : 'alerta')
+  );
+  document.getElementById('saqIdem').value = gerarChaveIdem('wdr');
   carregarTudo();
 });
 
@@ -189,9 +207,12 @@ document.getElementById('btnSalvarWebhookCfg').addEventListener('click', async (
     mostrarAviso('Receptor de webhook atualizado.', 'info');
   }
 });
+
 async function estornarCobranca(id) {
   const { ok, dados } = await api(`/charges/${id}/refund`, {
-    method: 'POST', headers: { 'Idempotency-Key': gerarChaveIdem('ref') }, body: JSON.stringify({})
+    method: 'POST',
+    headers: { 'Idempotency-Key': gerarChaveIdem('ref') },
+    body: JSON.stringify({})
   });
   mostrarAviso(ok ? `Cobrança ${id} estornada.` : (dados.error || 'Falha ao estornar.'), ok ? 'sucesso' : 'erro');
   if (ok) carregarTudo();
@@ -199,17 +220,32 @@ async function estornarCobranca(id) {
 
 async function resolverSaque(id, resolution) {
   const { ok, dados } = await api(`/withdrawals/${id}/resolve`, { method: 'POST', body: JSON.stringify({ resolution }) });
-  if (ok) { mostrarAviso(dados.withdrawal.status === 'completed' ? `Saque ${id} confirmado como pago.` : `Saque ${id} marcado como falha. Valor devolvido ao saldo disponível.`, dados.withdrawal.status === 'completed' ? 'sucesso' : 'alerta'); carregarTudo(); }
+  if (ok) {
+    mostrarAviso(
+      dados.withdrawal.status === 'completed'
+        ? `Saque ${id} confirmado como pago.`
+        : `Saque ${id} marcado como falha. Valor devolvido ao saldo disponível.`,
+      dados.withdrawal.status === 'completed' ? 'sucesso' : 'alerta'
+    );
+    carregarTudo();
+  }
 }
 
 async function conciliarSaqueProvedor(id) {
   const { ok, dados } = await api(`/withdrawals/${id}/reconcile-provider`, { method: 'POST' });
-  if (ok) { mostrarAviso(`Conciliação do saque ${id} concluída: status atual no provedor é ${dados.withdrawal.status === 'completed' ? "pago" : dados.withdrawal.status === 'failed' ? "falha" : "pendente de confirmação"}.`, 'info'); carregarTudo(); }
+  if (ok) {
+    mostrarAviso(
+      `Conciliação do saque ${id} concluída: status atual no provedor é ${dados.withdrawal.status === 'completed' ? 'pago' : dados.withdrawal.status === 'failed' ? 'falha' : 'pendente de confirmação'}.`,
+      'info'
+    );
+    carregarTudo();
+  }
 }
 
 async function pagarPix(id) {
   const { ok, dados } = await api(`/provider/charges/${id}/pay-pix`, {
-    method: 'POST', headers: { 'X-Event-Id': gerarChaveIdem('evt_pix') }
+    method: 'POST',
+    headers: { 'X-Event-Id': gerarChaveIdem('evt_pix') }
   });
   mostrarAviso(ok ? `Pagamento via Pix da cobrança ${id} confirmado!` : (dados.error || 'Não foi possível confirmar o Pix.'), ok ? 'sucesso' : 'erro');
   if (ok) carregarTudo();
@@ -217,23 +253,43 @@ async function pagarPix(id) {
 
 async function simularAcaoProvedor(id, action) {
   const { ok, dados } = await api(`/provider/charges/${id}/simulate`, {
-    method: 'POST', headers: { 'X-Event-Id': gerarChaveIdem('evt_sim') }, body: JSON.stringify({ action })
+    method: 'POST',
+    headers: { 'X-Event-Id': gerarChaveIdem('evt_sim') },
+    body: JSON.stringify({ action })
   });
-  const mAct = { approve: "Aprovação simulada", decline: "Recusa simulada", delay: "Aprovação com atraso simulada", timeout: "Timeout simulado", error_500: "Erro 500 simulado" }; mostrarAviso(ok ? `${mAct[action] || "Ação"} aplicada na cobrança ${id}.` : (dados.error || `Falha ao simular ${mAct[action] || action}.`), ok ? 'info' : 'erro');
+  const mAct = {
+    approve: 'Aprovação simulada',
+    decline: 'Recusa simulada',
+    delay: 'Aprovação com atraso simulada',
+    timeout: 'Timeout simulado',
+    error_500: 'Erro 500 simulado'
+  };
+  mostrarAviso(
+    ok ? `${mAct[action] || 'Ação'} aplicada na cobrança ${id}.` : (dados.error || `Falha ao simular ${mAct[action] || action}.`),
+    ok ? 'info' : 'erro'
+  );
   carregarTudo();
 }
 
 async function simularChargeback(id, phase) {
   const { ok, dados } = await api(`/provider/charges/${id}/chargeback`, {
-    method: 'POST', headers: { 'X-Event-Id': gerarChaveIdem('evt_cb') }, body: JSON.stringify({ phase })
+    method: 'POST',
+    headers: { 'X-Event-Id': gerarChaveIdem('evt_cb') },
+    body: JSON.stringify({ phase })
   });
-  const mCb = { open: `Chargeback aberto na cobrança ${id}; valor bloqueado.`, won: `Chargeback ganho na cobrança ${id}; valor liberado.`, lost: `Chargeback perdido na cobrança ${id}.` }; mostrarAviso(ok ? (mCb[phase] || `Chargeback atualizado em ${id}.`) : (dados.error || 'Erro ao atualizar chargeback.'), ok ? 'alerta' : 'erro');
+  const mCb = {
+    open: `Chargeback aberto na cobrança ${id}; valor bloqueado.`,
+    won: `Chargeback ganho na cobrança ${id}; valor liberado.`,
+    lost: `Chargeback perdido na cobrança ${id}.`
+  };
+  mostrarAviso(ok ? (mCb[phase] || `Chargeback atualizado em ${id}.`) : (dados.error || 'Erro ao atualizar chargeback.'), ok ? 'alerta' : 'erro');
   if (ok) carregarTudo();
 }
 
 async function forcarDivergencia(id) {
   const { ok } = await api(`/provider/charges/${id}/force-divergence`, {
-    method: 'POST', body: JSON.stringify({ gateway_status: 'pending', provider_status: 'paid' })
+    method: 'POST',
+    body: JSON.stringify({ gateway_status: 'pending', provider_status: 'paid' })
   });
   if (ok) { mostrarAviso(`Divergência simulada entre gateway e provedor em ${id}.`, 'alerta'); carregarTudo(); }
 }
@@ -317,7 +373,7 @@ async function carregarTudo() {
     document.getElementById('tabelaVendasProdutor').closest('table')?.classList.add('tabela-vendas-igual');
     document.getElementById('tabelaVendasProdutor').innerHTML = lista.length
       ? lista.map((c) => `<tr><td><code>${c.id}</code></td><td>${c.method.toUpperCase()}</td><td>${formatarMoeda(c.amount_cents)}</td><td>${badgeStatus(c.status)}</td><td class="acoes-celula"><button type="button" class="btn-secundario btn-pequeno" onclick="abrirSuporte('${c.id}')">Suporte</button>${['paid', 'partially_refunded'].includes(c.status) ? `<button type="button" class="btn-perigo btn-pequeno" onclick="estornarCobranca('${c.id}')">Estornar</button>` : ''}</td></tr>`).join('')
-      : '<tr><td colspan="7">Nenhuma venda ainda.</td></tr>';
+      : '<tr><td colspan="5">Nenhuma venda ainda.</td></tr>';
 
     document.getElementById('tabelaProvedor').innerHTML = lista.length
       ? lista.map((c) => `<tr><td><code>${c.id}</code>${c.pix_code ? `<br><small>${c.pix_code}</small>` : ''}</td><td>${c.method.toUpperCase()} — <strong>${formatarMoeda(c.amount_cents)}</strong></td><td>GW: ${badgeStatus(c.status)}<br>PV: ${badgeStatus(c.provider_status)}</td><td class="acoes-celula">${c.method === 'pix' && c.status !== 'paid' ? `<button type="button" class="btn-sucesso btn-pequeno" onclick="pagarPix('${c.id}')">Pagar Pix</button>` : ''}<button type="button" class="btn-sucesso btn-pequeno" onclick="simularAcaoProvedor('${c.id}','approve')">Aprovar</button><button type="button" class="btn-perigo btn-pequeno" onclick="simularAcaoProvedor('${c.id}','decline')">Recusar</button><button type="button" class="btn-secundario btn-pequeno" onclick="simularAcaoProvedor('${c.id}','delay')">Atrasar</button><button type="button" class="btn-alerta btn-pequeno" onclick="simularAcaoProvedor('${c.id}','timeout')">Timeout</button><button type="button" class="btn-perigo btn-pequeno" onclick="simularAcaoProvedor('${c.id}','error_500')">Erro 500</button></td><td class="acoes-celula">${c.status === 'paid' ? `<button type="button" class="btn-alerta btn-pequeno" onclick="simularChargeback('${c.id}','open')">Abrir CB</button>` : ''}${c.status === 'chargeback_open' ? `<button type="button" class="btn-sucesso btn-pequeno" onclick="simularChargeback('${c.id}','won')">Ganhar CB</button><button type="button" class="btn-perigo btn-pequeno" onclick="simularChargeback('${c.id}','lost')">Perder CB</button>` : ''}<button type="button" class="btn-secundario btn-pequeno" onclick="forcarDivergencia('${c.id}')">Forçar Divergência</button></td></tr>`).join('')
@@ -330,8 +386,8 @@ async function carregarTudo() {
   if (resWdr.ok) {
     const saques = resWdr.dados.withdrawals;
     document.getElementById('tabelaSaquesProdutor').innerHTML = saques.length
-      ? saques.map((w) => `<tr><td><code>${w.id}</code></td><td>${formatarMoeda(w.amount_cents)}</td><td>${badgeStatus(w.status)}</td><td>${badgeStatus(w.provider_status)}</td><td class="acoes-celula"><button type="button" class="btn-secundario btn-pequeno" onclick="abrirSuporte('${w.id}')">Suporte</button>${w.status === 'unknown' ? `<button type="button" class="btn-secundario btn-pequeno" onclick="conciliarSaqueProvedor('${w.id}')">Conciliar Provedor</button><button type="button" class="btn-sucesso btn-pequeno" onclick="resolverSaque('${w.id}','completed')">Confirmar Pago</button><button type="button" class="btn-perigo btn-pequeno" onclick="resolverSaque('${w.id}','failed')">Marcar Falha</button>` : ''}</td></tr>`).join('')
-      : '<tr><td colspan="5">Nenhum saque ainda.</td></tr>';
+      ? saques.map((w) => `<tr><td><code>${w.id}</code></td><td>${formatarMoeda(w.amount_cents)}</td><td>${badgeStatus(w.status)} <small style="color:var(--muted)">(${w.provider_status})</small></td><td class="acoes-celula"><button type="button" class="btn-secundario btn-pequeno" onclick="abrirSuporte('${w.id}')">Suporte</button>${w.status === 'unknown' ? `<button type="button" class="btn-secundario btn-pequeno" onclick="conciliarSaqueProvedor('${w.id}')">Conciliar Provedor</button><button type="button" class="btn-sucesso btn-pequeno" onclick="resolverSaque('${w.id}','completed')">Confirmar Pago</button><button type="button" class="btn-perigo btn-pequeno" onclick="resolverSaque('${w.id}','failed')">Marcar Falha</button>` : ''}</td></tr>`).join('')
+      : '<tr><td colspan="4">Nenhum saque ainda.</td></tr>';
   }
   await carregarConciliacao();
 }
