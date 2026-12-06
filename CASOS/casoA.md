@@ -8,4 +8,4 @@
   * Mantenha uma `Idempotency-Key` e clique em **pagar**.
 * Copie o ID gerado (`chg_...`).
 
-![Checkout exibindo a cobrança Pix criada de R$ 197,00 com ID chg_b152cb92e8 em status PENDING](imagensSimulador/1000016376.jpg)
+![Checkout exibindo a cobrança Pix criada de R$ 197,00 com ID chg_b152cb92e8 em status PENDING](imagensSimulador/img1.jpg)
