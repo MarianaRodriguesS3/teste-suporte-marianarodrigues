@@ -4,9 +4,17 @@ node_modules/
 # Variáveis de ambiente
 .env
 
-#Logs
+# Banco de dados SQLite
+*.db
+*.db-wal
+*.db-shm
+
+# Arquivos compactados
+*.zip
+
+# Logs
 *.log
 npm-debug.log*
 
-# Arquivos temporários
-.DS_Stote
+# Arquivos temporários do sistema
+.DS_Store
