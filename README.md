@@ -112,8 +112,8 @@ Outras referências:
 
 ### 1. Clonar o repositório
 ```bash
-git clone [https://github.com/MarianaRodriguesS3/teste-minipay-gateway.git](https://github.com/MarianaRodriguesS3/teste-minipay-gateway.git)
-cd teste-minipay-gateway
+git clone [https://github.com/MarianaRodriguesS3/teste-suporte-marianarodrigues.git](https://github.com/MarianaRodriguesS3/teste-suporte-marianarodrigues.git)
+cd teste-suporte-marianarodrigues
 ```
 
 ### 2. Instalar as dependências
