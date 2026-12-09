@@ -107,3 +107,22 @@ Outras referências:
 * **Gateway, adquirente e subadquirente:** [Stone](https://conteudo.stone.com.br/gateway-de-pagamento/) · [Hotmart](https://hotmart.com/pt-br/blog/gateway-de-pagamento)
 * **Idempotência, ciclo de vida do pagamento e webhooks:** [Stripe — Idempotent Requests](https://docs.stripe.com/api/idempotent_requests) · [Stripe — Payment Intents](https://docs.stripe.com/payments/payment-intents)
 * **Pix e devolução (MED):** [Nubank — Mecanismo Especial de Devolução](https://blog.nubank.com.br/mecanismo-especial-de-devolucao-pix-como-funciona/) · [Banco Central — FAQ MED](https://www.bcb.gov.br/meubc/faqs/p/o-que-e-e-como-funciona-o-mecanismo-especial-de-devolucao-med)
+
+## Como rodar o projeto localmente
+
+### 1. Clonar o repositório
+```bash
+git clone [https://github.com/MarianaRodriguesS3/teste-minipay-gateway.git](https://github.com/MarianaRodriguesS3/teste-minipay-gateway.git)
+cd teste-minipay-gateway
+```
+
+### 2. Instalar as dependências
+```bash
+npm install
+```
+
+### 3. Colocar o servidor no ar
+```bash
+npm run dev
+```
+*(Ou `npm start` — o servidor sobe em `http://localhost:3000` e cria o `gateway.db` automaticamente.)*
